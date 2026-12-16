@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Recrutamento Softmarketing</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-container {
+    background: white;
+    width: 100%;
+    max-width: 400px;
+    padding: 35px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+}
+
+.logo {
+    color: #2563eb;
+    font-size: 27px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+
+.subtitle {
+    color: #64748b;
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2563eb;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+#error {
+    color: #dc2626;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">Recrutamento Softmarketing</div>
+
+    <h2>Acesso ao sistema</h2>
+
+    <p class="subtitle">
+        Entre com sua conta de recrutador.
+    </p>
+
+    <form id="loginForm">
+
+        <div class="field">
+            <label>E-mail</label>
+            <input type="email" id="email"
+                placeholder="seu@email.com" required>
+        </div>
+
+        <div class="field">
+            <label>Senha</label>
+            <input type="password" id="senha"
+                placeholder="Digite sua senha" required>
+        </div>
+
+        <button type="submit">Entrar</button>
+
+        <p id="error"></p>
+
+    </form>
+
+</div>
+
+<script>
+
+// Contas de demonstração
+const funcionarios = [
+    {
+        nome: "Administrador",
+        email: "admin@recruitflow.com",
+        senha: "123456"
+    },
+    {
+        nome: "Recrutador 1",
+        email: "recrutador@recruitflow.com",
+        senha: "123456"
+    },
+    {
+        nome: "Recrutador 2",
+        email: "rh@recruitflow.com",
+        senha: "123456"
+    }
+];
