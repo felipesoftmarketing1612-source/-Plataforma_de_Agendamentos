@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informações dos Candidatos</title>
+<style>
+:root{--primary:#2563eb;--dark:#172554;--background:#f5f7fb;--text:#1e293b;--muted:#64748b;--border:#e8edf4}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--background);color:var(--text)}
+header{background:#fff;padding:25px 35px;border-bottom:1px solid var(--border)}
+header h1{color:var(--dark);font-size:24px;margin-bottom:7px}header p{color:var(--muted);font-size:13px}
+.container{max-width:1250px;margin:auto;padding:30px}.toolbar{display:flex;gap:12px;margin-bottom:22px}
+input{width:100%;padding:13px;border:1px solid var(--border);border-radius:7px;outline:none;font-size:14px}
+input:focus{border-color:var(--primary)}.content{display:grid;grid-template-columns:350px 1fr;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:22px}.card h2{font-size:17px;margin-bottom:18px}
+.lista{display:flex;flex-direction:column;gap:8px;max-height:650px;overflow-y:auto}
+.candidato{border:1px solid var(--border);border-radius:8px;padding:13px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.candidato:hover,.candidato.selecionado{background:#eff6ff;border-color:var(--primary)}
+.candidato strong{display:block;color:var(--dark);margin-bottom:5px}.candidato small{color:var(--muted)}
+.detalhes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.campo{padding-bottom:13px;border-bottom:1px solid var(--border);min-width:0}
+.campo label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;font-weight:bold}
+.campo p{font-size:14px;overflow-wrap:anywhere}.campo.completo{grid-column:1/-1}
+.status{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:bold}
+.vazio{color:var(--muted);font-size:13px;padding:15px 0;line-height:1.6}#mensagem{margin-bottom:18px;color:var(--muted);font-size:13px}
+@media(max-width:800px){.content{grid-template-columns:1fr}.detalhes{grid-template-columns:1fr}.campo.completo{grid-column:auto}.container{padding:18px}header{padding:20px}}
+</style>
+</head>
+<body>
+<header><h1>Informações dos Candidatos</h1><p>Consulta e visualização das fichas individuais dos candidatos.</p></header>
+<main class="container">
+<div id="mensagem">Aguardando informações do sistema...</div>
+<div class="toolbar"><input type="search" id="pesquisa" placeholder="Pesquisar por nome, CPF ou e-mail..."></div>
+<div class="content">
+<section class="card"><h2>Lista de candidatos</h2><div class="lista" id="lista"><p class="vazio">Aguardando candidatos...</p></div></section>
+<section class="card"><h2>Ficha do candidato</h2><div id="ficha"><p class="vazio">Selecione um candidato na lista para visualizar suas informações completas.</p></div></section>
+</div></main>
+<script>
+const canalCandidatos=new BroadcastChannel("softmarketing-candidatos");
+let candidatos=[];let candidatoSelecionado=null;
+const lista=document.getElementById("lista"),ficha=document.getElementById("ficha"),mensagem=document.getElementById("mensagem"),pesquisa=document.getElementById("pesquisa");
+function valor(v){return v&&String(v).trim()?String(v):"Não informado"}
+function formatarData(v){if(!v)return "Não informado";const p=v.split("-");return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:v}
+function criarCampo(rotulo,conteudo,completo=false){const d=document.createElement("div");d.className=completo?"campo completo":"campo";const l=document.createElement("label");l.textContent=rotulo;const p=document.createElement("p");p.textContent=valor(conteudo);d.append(l,p);return d}
+function renderizarLista(){lista.innerHTML="";const termo=pesquisa.value.toLowerCase().trim();const filtrados=candidatos.filter(c=>[c.nome,c.cpf,c.email,c.telefone].some(v=>String(v||"").toLowerCase().includes(termo)));if(!filtrados.length){lista.innerHTML='<p class="vazio">Nenhum candidato encontrado.</p>';return}filtrados.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="candidato";if(candidatoSelecionado&&candidatoSelecionado.id===c.id)b.classList.add("selecionado");const n=document.createElement("strong");n.textContent=c.nome||"Sem nome";const e=document.createElement("small");e.textContent=c.email||"E-mail não informado";b.append(n,e);b.addEventListener("click",()=>{candidatoSelecionado=c;renderizarLista();renderizarFicha(c)});lista.appendChild(b)})}
+
+function renderizarFicha(c) {
+    ficha.innerHTML = "";
+
+    const d = document.createElement("div");
+    d.className = "detalhes";
+
+    d.append(
+        criarCampo("Nome completo", c.nome)
+    );
+
+    // CPF editável
+    const cpfCampo = document.createElement("div");
+    cpfCampo.className = "campo completo";
+
+    const cpfLabel = document.createElement("label");
+    cpfLabel.textContent = "CPF";
+
+    const cpfInput = document.createElement("input");
+    cpfInput.type = "text";
+    cpfInput.placeholder = "Digite o CPF do candidato";
+    cpfInput.value = c.cpf || "";
+    cpfInput.autocomplete = "off";
+
+    const salvarCpf = document.createElement("button");
+    salvarCpf.type = "button";
+    salvarCpf.textContent = "Salvar CPF";
+
+    salvarCpf.style.marginTop = "10px";
+    salvarCpf.style.padding = "6px 6px";
+    salvarCpf.style.background = "#2563eb";
+    salvarCpf.style.color = "white";
+    salvarCpf.style.border = "none";
+    salvarCpf.style.cursor = "pointer";
+
+    const retornoCpf = document.createElement("p");
+    retornoCpf.style.fontSize = "12px";
+    retornoCpf.style.marginTop = "8px";
+
+    salvarCpf.addEventListener("click", function() {
+        const cpf = cpfInput.value.trim();
+
+        if (!cpf) {
+            retornoCpf.style.color = "#dc2626";
+            retornoCpf.textContent = "Digite o CPF antes de salvar.";
+            cpfInput.focus();
+            return;
+        }
+
+        c.cpf = cpf;
+
+        canalCandidatos.postMessage({
+            tipo: "atualizarCpf",
+            id: c.id,
+            cpf: cpf
+        });
+
+        retornoCpf.style.color = "#15803d";
+        retornoCpf.textContent = "CPF atualizado com sucesso!";
+    });
+
+    cpfCampo.append(
+        cpfLabel,
+        cpfInput,
+        salvarCpf,
+        retornoCpf
+    );
+
+    d.appendChild(cpfCampo);
+
+    // Demais informações
+    d.append(
+        criarCampo("Telefone / WhatsApp", c.telefone),
+        criarCampo("E-mail", c.email),
+        criarCampo("Data de nascimento", formatarData(c.nascimento)),
+        criarCampo("Endereço", c.endereco, true),
+        criarCampo("Vaga pretendida", c.vaga),
+        criarCampo("Data da entrevista", formatarData(c.data)),
+        criarCampo("Horário da entrevista", c.horario),
+        criarCampo("Recrutador responsável", c.recrutador),
+        criarCampo("Observações", c.observacoes, true)
+    );
+
+    const sc = document.createElement("div");
+    sc.className = "campo";
+
+    const l = document.createElement("label");
+    l.textContent = "Status do processo";
+
+    const st = document.createElement("span");
+    st.className = "status";
+    st.textContent = valor(c.status);
+
+    sc.append(l, st);
+    d.appendChild(sc);
+
+    ficha.appendChild(d);
+}
+
+canalCandidatos.onmessage=e=>{if(!e.data||e.data.tipo!=="dados")return;candidatos=e.data.candidatos||[];mensagem.textContent=candidatos.length+" candidato(s) recebido(s) do sistema.";if(candidatoSelecionado)candidatoSelecionado=candidatos.find(c=>c.id===candidatoSelecionado.id)||null;renderizarLista();if(candidatoSelecionado)renderizarFicha(candidatoSelecionado);else ficha.innerHTML='<p class="vazio">Selecione um candidato na lista para visualizar suas informações completas.</p>'};
+pesquisa.addEventListener("input",renderizarLista);
+canalCandidatos.postMessage({tipo:"solicitar"});
+</script>
+</body></html>

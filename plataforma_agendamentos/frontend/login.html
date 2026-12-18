@@ -142,18 +142,54 @@ button:hover {
 // Contas de demonstração
 const funcionarios = [
     {
-        nome: "Administrador",
+        nome: "Administrador - Mirellim",
         email: "admin@recruitflow.com",
         senha: "123456"
     },
     {
-        nome: "Recrutador 1",
-        email: "recrutador@recruitflow.com",
-        senha: "123456"
+        nome: "Emerson",
+        email: "emerson@emamil.com",
+        senha: "1234"
     },
     {
-        nome: "Recrutador 2",
-        email: "rh@recruitflow.com",
-        senha: "123456"
+        nome: "João",
+        email: "joao@email.com",
+        senha: "1234"
+    },
+    {
+        nome: "Ketlin",
+        email: "ketlin@email.com",
+        senha: "1234"
     }
 ];
+
+// Valida as credenciais e inicia a sessão do recrutador.
+document.getElementById("loginForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const senha = document.getElementById("senha").value;
+    const mensagemErro = document.getElementById("error");
+
+    const funcionario = funcionarios.find(conta =>
+        conta.email.toLowerCase() === email && conta.senha === senha
+    );
+
+    if (!funcionario) {
+        mensagemErro.textContent = "E-mail ou senha inválidos.";
+        return;
+    }
+
+    sessionStorage.setItem("funcionarioLogado", JSON.stringify({
+        nome: funcionario.nome,
+        email: funcionario.email
+    }));
+
+    window.location.href = "index.html";
+});
+
+
+</script>
+
+</body>
+</html>
