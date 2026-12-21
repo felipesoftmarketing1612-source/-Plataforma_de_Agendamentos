@@ -93,6 +93,20 @@ button:hover {
     background: #1d4ed8;
 }
 
+.secondary {
+    margin-top: 12px;
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.secondary:hover {
+    background: #cbd5e1;
+}
+
+#registrationForm {
+    display: none;
+}
+
 #error {
     color: #dc2626;
     font-size: 13px;
@@ -109,7 +123,7 @@ button:hover {
 
     <div class="logo">Recrutamento Softmarketing</div>
 
-    <h2>Acesso ao sistema</h2>
+    <h2 id="loginTitle">Acesso ao sistema</h2>
 
     <p class="subtitle">
         Entre com sua conta de recrutador ou administrador.
@@ -130,64 +144,104 @@ button:hover {
         </div>
 
         <button type="submit">Entrar</button>
+        <button type="button" class="secondary" id="showRegistration">Cadastrar recrutador</button>
 
         <p id="error"></p>
 
     </form>
 
+    <form id="registrationForm">
+        <div class="field">
+            <label for="registerName">Nome completo</label>
+            <input type="text" id="registerName" maxlength="120" required>
+        </div>
+        <div class="field">
+            <label for="registerEmail">E-mail</label>
+            <input type="email" id="registerEmail" required>
+        </div>
+        <div class="field">
+            <label for="registerPassword">Senha (mínimo 12 caracteres)</label>
+            <input type="password" id="registerPassword" minlength="12" maxlength="128" required>
+        </div>
+        <button type="submit">Enviar cadastro</button>
+        <button type="button" class="secondary" id="showLogin">Voltar ao login</button>
+        <p id="registrationMessage"></p>
+    </form>
+
 </div>
 
 <script>
+const API_BASE = window.SOFTMARKETING_API_URL || `${window.location.protocol}//${window.location.hostname}:8000/api`;
+const loginForm = document.getElementById("loginForm");
+const registrationForm = document.getElementById("registrationForm");
+const errorMessage = document.getElementById("error");
 
-// Contas de demonstração
-const funcionarios = [
-    {
-        nome: "Administrador - Mirellim",
-        email: "admin@email.com",
-        senha: "1234"
-    },
-    {
-        nome: "Emerson",
-        email: "emerson@emamil.com",
-        senha: "1234"
-    },
-    {
-        nome: "João",
-        email: "joao@email.com",
-        senha: "1234"
-    },
-    {
-        nome: "Ketlin",
-        email: "ketlin@email.com",
-        senha: "1234"
-    }
-];
-
-// Valida as credenciais e inicia a sessão do recrutador.
-document.getElementById("loginForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const senha = document.getElementById("senha").value;
-    const mensagemErro = document.getElementById("error");
-
-    const funcionario = funcionarios.find(conta =>
-        conta.email.toLowerCase() === email && conta.senha === senha
-    );
-
-    if (!funcionario) {
-        mensagemErro.textContent = "E-mail ou senha inválidos.";
-        return;
-    }
-
-    sessionStorage.setItem("funcionarioLogado", JSON.stringify({
-        nome: funcionario.nome,
-        email: funcionario.email
-    }));
-
-    window.location.href = "index.html";
+document.getElementById("showRegistration").addEventListener("click", () => {
+    loginForm.style.display = "none";
+    registrationForm.style.display = "block";
+    document.getElementById("loginTitle").textContent = "Cadastro de recrutador";
+    document.querySelector(".subtitle").textContent = "Seu acesso será liberado após aprovação de um administrador.";
+    errorMessage.textContent = "";
 });
 
+document.getElementById("showLogin").addEventListener("click", () => {
+    registrationForm.style.display = "none";
+    loginForm.style.display = "block";
+    document.getElementById("loginTitle").textContent = "Acesso ao sistema";
+    document.querySelector(".subtitle").textContent = "Entre com sua conta de recrutador ou administrador.";
+    document.getElementById("registrationMessage").textContent = "";
+});
+
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    errorMessage.textContent = "";
+    try {
+        const response = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("senha").value
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Não foi possível entrar.");
+        sessionStorage.setItem("accessToken", result.access_token);
+        sessionStorage.setItem("funcionarioLogado", JSON.stringify(result.recruiter));
+        window.location.href = "index.html";
+    } catch (error) {
+        errorMessage.textContent = error.message || "Não foi possível conectar à API.";
+    }
+});
+
+registrationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = document.getElementById("registrationMessage");
+    message.textContent = "";
+    try {
+        const response = await fetch(`${API_BASE}/auth/register`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("registerName").value.trim(),
+                email: document.getElementById("registerEmail").value.trim(),
+                password: document.getElementById("registerPassword").value
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Não foi possível enviar o cadastro.");
+        message.style.color = "#15803d";
+        message.textContent = result.message;
+        registrationForm.reset();
+    } catch (error) {
+        message.style.color = "#dc2626";
+        message.textContent = error.message || "Não foi possível conectar à API.";
+    }
+});
+
+if (new URLSearchParams(window.location.search).has("cadastro")) {
+    document.getElementById("showRegistration").click();
+}
 
 </script>
 

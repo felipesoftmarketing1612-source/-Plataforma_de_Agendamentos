@@ -36,114 +36,168 @@ input:focus{border-color:var(--primary)}.content{display:grid;grid-template-colu
 <section class="card"><h2>Ficha do candidato</h2><div id="ficha"><p class="vazio">Selecione um candidato na lista para visualizar suas informações completas.</p></div></section>
 </div></main>
 <script>
-const canalCandidatos=new BroadcastChannel("softmarketing-candidatos");
-let candidatos=[];let candidatoSelecionado=null;
-const lista=document.getElementById("lista"),ficha=document.getElementById("ficha"),mensagem=document.getElementById("mensagem"),pesquisa=document.getElementById("pesquisa");
-function valor(v){return v&&String(v).trim()?String(v):"Não informado"}
-function formatarData(v){if(!v)return "Não informado";const p=v.split("-");return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:v}
-function criarCampo(rotulo,conteudo,completo=false){const d=document.createElement("div");d.className=completo?"campo completo":"campo";const l=document.createElement("label");l.textContent=rotulo;const p=document.createElement("p");p.textContent=valor(conteudo);d.append(l,p);return d}
-function renderizarLista(){lista.innerHTML="";const termo=pesquisa.value.toLowerCase().trim();const filtrados=candidatos.filter(c=>[c.nome,c.cpf,c.email,c.telefone].some(v=>String(v||"").toLowerCase().includes(termo)));if(!filtrados.length){lista.innerHTML='<p class="vazio">Nenhum candidato encontrado.</p>';return}filtrados.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="candidato";if(candidatoSelecionado&&candidatoSelecionado.id===c.id)b.classList.add("selecionado");const n=document.createElement("strong");n.textContent=c.nome||"Sem nome";const e=document.createElement("small");e.textContent=c.email||"E-mail não informado";b.append(n,e);b.addEventListener("click",()=>{candidatoSelecionado=c;renderizarLista();renderizarFicha(c)});lista.appendChild(b)})}
+const API_BASE = window.SOFTMARKETING_API_URL || `${window.location.protocol}//${window.location.hostname}:8000/api`;
+const accessToken = sessionStorage.getItem("accessToken");
+if (!accessToken) window.location.replace("login.html");
 
-function renderizarFicha(c) {
-    ficha.innerHTML = "";
+let candidatos = [];
+let candidatoSelecionado = null;
+const lista = document.getElementById("lista");
+const ficha = document.getElementById("ficha");
+const mensagem = document.getElementById("mensagem");
+const pesquisa = document.getElementById("pesquisa");
 
-    const d = document.createElement("div");
-    d.className = "detalhes";
+async function apiFetch(path, options = {}) {
+    const response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            ...(options.body ? {"Content-Type": "application/json"} : {}),
+            ...options.headers
+        }
+    });
+    const result = response.status === 204 ? null : await response.json();
+    if (!response.ok) throw new Error(result.detail || "Não foi possível concluir a operação.");
+    return result;
+}
 
-    d.append(
-        criarCampo("Nome completo", c.nome)
+function valor(value) { return value && String(value).trim() ? String(value) : "Não informado"; }
+function formatarData(value) {
+    if (!value) return "Não informado";
+    const partes = value.split("-");
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : value;
+}
+function criarCampo(rotulo, conteudo, completo = false) {
+    const div = document.createElement("div");
+    div.className = completo ? "campo completo" : "campo";
+    const label = document.createElement("label");
+    label.textContent = rotulo;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = valor(conteudo);
+    div.append(label, paragraph);
+    return div;
+}
+
+function renderizarLista() {
+    lista.replaceChildren();
+    const termo = pesquisa.value.toLowerCase().trim();
+    const filtrados = candidatos.filter(candidate =>
+        [candidate.name, candidate.cpf, candidate.email, candidate.phone]
+            .some(value => String(value || "").toLowerCase().includes(termo))
     );
+    if (!filtrados.length) {
+        lista.innerHTML = '<p class="vazio">Nenhum candidato encontrado.</p>';
+        return;
+    }
+    filtrados.forEach(candidate => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "candidato";
+        if (candidatoSelecionado?.id === candidate.id) button.classList.add("selecionado");
+        const name = document.createElement("strong");
+        name.textContent = candidate.name || "Sem nome";
+        const email = document.createElement("small");
+        email.textContent = candidate.email || "E-mail não informado";
+        button.append(name, email);
+        button.addEventListener("click", () => {
+            candidatoSelecionado = candidate;
+            renderizarLista();
+            renderizarFicha(candidate);
+        });
+        lista.appendChild(button);
+    });
+}
 
-    // CPF editável
-    const cpfCampo = document.createElement("div");
-    cpfCampo.className = "campo completo";
+function renderizarFicha(candidate) {
+    ficha.replaceChildren();
+    const details = document.createElement("div");
+    details.className = "detalhes";
+    details.append(criarCampo("Nome completo", candidate.name));
 
+    const cpfField = document.createElement("div");
+    cpfField.className = "campo completo";
     const cpfLabel = document.createElement("label");
     cpfLabel.textContent = "CPF";
-
     const cpfInput = document.createElement("input");
     cpfInput.type = "text";
     cpfInput.placeholder = "Digite o CPF do candidato";
-    cpfInput.value = c.cpf || "";
+    cpfInput.value = candidate.cpf || "";
     cpfInput.autocomplete = "off";
-
-    const salvarCpf = document.createElement("button");
-    salvarCpf.type = "button";
-    salvarCpf.textContent = "Salvar CPF";
-
-    salvarCpf.style.marginTop = "10px";
-    salvarCpf.style.padding = "6px 6px";
-    salvarCpf.style.background = "#2563eb";
-    salvarCpf.style.color = "white";
-    salvarCpf.style.border = "none";
-    salvarCpf.style.cursor = "pointer";
-
-    const retornoCpf = document.createElement("p");
-    retornoCpf.style.fontSize = "12px";
-    retornoCpf.style.marginTop = "8px";
-
-    salvarCpf.addEventListener("click", function() {
+    const saveCpf = document.createElement("button");
+    saveCpf.type = "button";
+    saveCpf.textContent = "Salvar CPF";
+    saveCpf.style.marginTop = "10px";
+    const feedback = document.createElement("p");
+    feedback.style.fontSize = "12px";
+    feedback.style.marginTop = "8px";
+    saveCpf.addEventListener("click", async () => {
         const cpf = cpfInput.value.trim();
-
         if (!cpf) {
-            retornoCpf.style.color = "#dc2626";
-            retornoCpf.textContent = "Digite o CPF antes de salvar.";
+            feedback.style.color = "#dc2626";
+            feedback.textContent = "Digite o CPF antes de salvar.";
             cpfInput.focus();
             return;
         }
-
-        c.cpf = cpf;
-
-        canalCandidatos.postMessage({
-            tipo: "atualizarCpf",
-            id: c.id,
-            cpf: cpf
-        });
-
-        retornoCpf.style.color = "#15803d";
-        retornoCpf.textContent = "CPF atualizado com sucesso!";
+        try {
+            const updated = await apiFetch(`/candidates/${encodeURIComponent(candidate.id)}`, {
+                method: "PATCH",
+                body: JSON.stringify({cpf})
+            });
+            candidatoSelecionado = updated;
+            feedback.style.color = "#15803d";
+            feedback.textContent = "CPF atualizado com sucesso!";
+            canalCandidatos.postMessage({tipo: "atualizar"});
+            await carregarCandidatos();
+        } catch (error) {
+            feedback.style.color = "#dc2626";
+            feedback.textContent = error.message;
+        }
     });
-
-    cpfCampo.append(
-        cpfLabel,
-        cpfInput,
-        salvarCpf,
-        retornoCpf
+    cpfField.append(cpfLabel, cpfInput, saveCpf, feedback);
+    details.appendChild(cpfField);
+    details.append(
+        criarCampo("Telefone / WhatsApp", candidate.phone),
+        criarCampo("E-mail", candidate.email),
+        criarCampo("Data de nascimento", formatarData(candidate.birth_date)),
+        criarCampo("Endereço", candidate.address, true),
+        criarCampo("Vaga pretendida", candidate.job_vacancy),
+        criarCampo("Data da entrevista", formatarData(candidate.interview_date)),
+        criarCampo("Horário da entrevista", candidate.interview_time),
+        criarCampo("Recrutador responsável", candidate.recruiter_name),
+        criarCampo("Observações", candidate.notes, true)
     );
-
-    d.appendChild(cpfCampo);
-
-    // Demais informações
-    d.append(
-        criarCampo("Telefone / WhatsApp", c.telefone),
-        criarCampo("E-mail", c.email),
-        criarCampo("Data de nascimento", formatarData(c.nascimento)),
-        criarCampo("Endereço", c.endereco, true),
-        criarCampo("Vaga pretendida", c.vaga),
-        criarCampo("Data da entrevista", formatarData(c.data)),
-        criarCampo("Horário da entrevista", c.horario),
-        criarCampo("Recrutador responsável", c.recrutador),
-        criarCampo("Observações", c.observacoes, true)
-    );
-
-    const sc = document.createElement("div");
-    sc.className = "campo";
-
-    const l = document.createElement("label");
-    l.textContent = "Status do processo";
-
-    const st = document.createElement("span");
-    st.className = "status";
-    st.textContent = valor(c.status);
-
-    sc.append(l, st);
-    d.appendChild(sc);
-
-    ficha.appendChild(d);
+    const statusField = document.createElement("div");
+    statusField.className = "campo";
+    const statusLabel = document.createElement("label");
+    statusLabel.textContent = "Status do processo";
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = valor(candidate.status);
+    statusField.append(statusLabel, status);
+    details.appendChild(statusField);
+    ficha.appendChild(details);
 }
 
-canalCandidatos.onmessage=e=>{if(!e.data||e.data.tipo!=="dados")return;candidatos=e.data.candidatos||[];mensagem.textContent=candidatos.length+" candidato(s) recebido(s) do sistema.";if(candidatoSelecionado)candidatoSelecionado=candidatos.find(c=>c.id===candidatoSelecionado.id)||null;renderizarLista();if(candidatoSelecionado)renderizarFicha(candidatoSelecionado);else ficha.innerHTML='<p class="vazio">Selecione um candidato na lista para visualizar suas informações completas.</p>'};
-pesquisa.addEventListener("input",renderizarLista);
-canalCandidatos.postMessage({tipo:"solicitar"});
+async function carregarCandidatos() {
+    try {
+        candidatos = await apiFetch("/candidates");
+        mensagem.textContent = `${candidatos.length} candidato(s) carregado(s) do sistema.`;
+        if (candidatoSelecionado) {
+            candidatoSelecionado = candidatos.find(candidate => candidate.id === candidatoSelecionado.id) || null;
+        }
+        renderizarLista();
+        if (candidatoSelecionado) renderizarFicha(candidatoSelecionado);
+        else ficha.innerHTML = '<p class="vazio">Selecione um candidato na lista para visualizar suas informações completas.</p>';
+    } catch (error) {
+        mensagem.textContent = error.message;
+    }
+}
+
+pesquisa.addEventListener("input", renderizarLista);
+const canalCandidatos = new BroadcastChannel("softmarketing-candidatos");
+canalCandidatos.onmessage = event => {
+    if (event.data?.tipo === "atualizar") carregarCandidatos();
+};
+if (accessToken) carregarCandidatos();
 </script>
 </body></html>

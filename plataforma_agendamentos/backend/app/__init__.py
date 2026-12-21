@@ -1,0 +1,1 @@
+"""Softmarketing recruitment platform API."""

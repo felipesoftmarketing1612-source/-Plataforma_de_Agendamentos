@@ -764,7 +764,7 @@ th {
                         <span class="metric-label">Total de candidatos</span>
                         <div class="metric-icon">♙</div>
                     </div>
-                    <h2 id="total">48</h2>
+                    <h2 id="total">0</h2>
                     <small>Cadastros no processo seletivo</small>
                 </div>
 
@@ -773,7 +773,7 @@ th {
                         <span class="metric-label">Agendadas</span>
                         <div class="metric-icon">▣</div>
                     </div>
-                    <h2 id="agendados">16</h2>
+                    <h2 id="agendados">0</h2>
                     <small>Entrevistas pendentes</small>
                 </div>
 
@@ -782,7 +782,7 @@ th {
                         <span class="metric-label">Aprovados</span>
                         <div class="metric-icon">✓</div>
                     </div>
-                    <h2 id="aprovados">18</h2>
+                    <h2 id="aprovados">0</h2>
                     <small>Candidatos aprovados</small>
                 </div>
 
@@ -791,7 +791,7 @@ th {
                         <span class="metric-label">Reprovados</span>
                         <div class="metric-icon">✕</div>
                     </div>
-                    <h2 id="reprovados">8</h2>
+                    <h2 id="reprovados">0</h2>
                     <small>Candidatos reprovados</small>
                 </div>
 
@@ -816,29 +816,29 @@ th {
                     </div>
 
                     <div class="chart">
-                        <div class="bar-group">
+                        <div class="bar-group" data-month-offset="5">
                             <div class="bar" style="height:35%"></div>
-                            <small>Jul</small>
+                            <small></small>
                         </div>
-                        <div class="bar-group">
+                        <div class="bar-group" data-month-offset="4">
                             <div class="bar" style="height:55%"></div>
-                            <small>Ago</small>
+                            <small></small>
                         </div>
-                        <div class="bar-group">
+                        <div class="bar-group" data-month-offset="3">
                             <div class="bar" style="height:45%"></div>
-                            <small>Set</small>
+                            <small></small>
                         </div>
-                        <div class="bar-group">
+                        <div class="bar-group" data-month-offset="2">
                             <div class="bar" style="height:75%"></div>
-                            <small>Out</small>
+                            <small></small>
                         </div>
-                        <div class="bar-group">
+                        <div class="bar-group" data-month-offset="1">
                             <div class="bar" style="height:65%"></div>
-                            <small>Nov</small>
+                            <small></small>
                         </div>
-                        <div class="bar-group">
+                        <div class="bar-group" data-month-offset="0">
                             <div class="bar active" style="height:90%"></div>
-                            <small>Dez</small>
+                            <small></small>
                         </div>
                     </div>
 
@@ -851,7 +851,7 @@ th {
                 <div class="panel">
                     <div class="panel-title">
                         <h3>Resultados do processo</h3>
-                        <span>Dados demonstrativos</span>
+                        <span>Dados atuais</span>
                     </div>
 
                     <div class="funnel">
@@ -859,40 +859,40 @@ th {
                         <div>
                             <div class="funnel-item">
                                 <span>Aprovados</span>
-                                <strong>18</strong>
+                                <strong id="funilAprovados">0</strong>
                             </div>
                             <div class="track">
-                                <div class="fill" style="width:37.5%"></div>
+                                <div class="fill" id="barraAprovados" style="width:0%"></div>
                             </div>
                         </div>
 
                         <div>
                             <div class="funnel-item">
                                 <span>Reprovados</span>
-                                <strong>8</strong>
+                                <strong id="funilReprovados">0</strong>
                             </div>
                             <div class="track">
-                                <div class="fill" style="width:16.7%;background:#f87171"></div>
+                                <div class="fill" id="barraReprovados" style="width:0%;background:#f87171"></div>
                             </div>
                         </div>
 
                         <div>
                             <div class="funnel-item">
                                 <span>Desistentes</span>
-                                <strong>6</strong>
+                                <strong id="funilDesistentes">0</strong>
                             </div>
                             <div class="track">
-                                <div class="fill" style="width:12.5%;background:#fbbf24"></div>
+                                <div class="fill" id="barraDesistentes" style="width:0%;background:#fbbf24"></div>
                             </div>
                         </div>
 
                         <div>
                             <div class="funnel-item">
                                 <span>Agendados</span>
-                                <strong>16</strong>
+                                <strong id="funilAgendados">0</strong>
                             </div>
                             <div class="track">
-                                <div class="fill" style="width:33.3%;background:#60a5fa"></div>
+                                <div class="fill" id="barraAgendados" style="width:0%;background:#60a5fa"></div>
                             </div>
                         </div>
 
@@ -907,7 +907,7 @@ th {
 
             <div class="panel-title">
                 <h3>Últimos candidatos</h3>
-                <span id="quantidade">48 registros</span>
+                <span id="quantidade">0 registros</span>
             </div>
 
             <div class="toolbar">
@@ -933,6 +933,7 @@ th {
                             <th>DATA</th>
                             <th>RECRUTADOR</th>
                             <th>STATUS</th>
+                            <th>AÇÕES</th>
                         </tr>
                     </thead>
                     <tbody id="lista"></tbody>
@@ -951,13 +952,15 @@ th {
             <div class="recrutadores-box">
                 <div class="recrutadores-topo">
                     <strong>Lista de recrutadores</strong>
-                    <span style="font-size:12px;color:var(--muted)">Cadastre nomes para usar nos filtros da agenda</span>
-                </div>
-                <div class="recrutadores-adicionar">
-                    <input type="text" id="novoRecrutador" placeholder="Nome do recrutador" maxlength="60">
-                    <button type="button" onclick="adicionarRecrutador()">Adicionar</button>
+                    <span style="font-size:12px;color:var(--muted)">Contas aprovadas para usar nos filtros da agenda</span>
+                    <button type="button" onclick="window.open('login.html?cadastro=1', '_blank')">Cadastrar recrutador</button>
                 </div>
                 <div id="listaRecrutadores" class="recrutadores-lista"></div>
+                <div id="aprovacoes" hidden>
+                    <strong>Cadastros aguardando aprovação</strong>
+                    <button type="button" onclick="carregarAprovacoes()">Atualizar</button>
+                    <div id="listaAprovacoes" class="recrutadores-lista"></div>
+                </div>
             </div>
 
             <div class="agenda-toolbar">
@@ -1112,9 +1115,10 @@ th {
 <div class="modal" id="modal">
     <div class="modal-box">
 
-        <h3>Cadastrar entrevista</h3>
+        <h3 id="tituloFormulario">Cadastrar entrevista</h3>
 
         <form id="form">
+            <input id="candidateId" type="hidden">
 
             <label>Nome do candidato</label>
             <input id="nome" required placeholder="Nome completo">
@@ -1171,70 +1175,45 @@ th {
 
 <script>
 
-// Dados fictícios para apresentação
+const API_BASE = window.SOFTMARKETING_API_URL || `${window.location.protocol}//${window.location.hostname}:8000/api`;
+const accessToken = sessionStorage.getItem("accessToken");
+if (!accessToken) window.location.replace("login.html");
 
-let candidatos = [
-    {nome:"Ana Carolina Souza",email:"ana@email.com",vaga:"Operador de Telemarketing",data:"2026-12-17",horario:"09:00",recrutador:"Emerson",status:"Agendado"},
-    {nome:"Lucas Oliveira",email:"lucas@email.com",vaga:"Operador de Telemarketing",data:"2026-12-17",horario:"10:00",recrutador:"João",status:"Aprovado"},
-    {nome:"Mariana Santos",email:"mariana@email.com",vaga:"Operador de Telemarketing",data:"2026-12-18",horario:"14:00",recrutador:"Ketlin",status:"Reprovado"},
-    {nome:"Pedro Henrique",email:"pedro@email.com",vaga:"Operador de Telemarketing",data:"2026-12-18",horario:"15:00",recrutador:"Emerson",status:"Agendado"},
-    {nome:"Juliana Costa",email:"juliana@email.com",vaga:"Operador de Telemarketing",data:"2026-12-19",horario:"09:30",recrutador:"João",status:"Desistiu"},
-    {nome:"Gabriel Ferreira",email:"gabriel@email.com",vaga:"Operador de Telemarketing",data:"2026-12-19",horario:"11:00",recrutador:"Ketlin",status:"Não compareceu"},
-    {nome:"Fernanda Lima",email:"fernanda@email.com",vaga:"Operador de Telemarketing",data:"2026-12-20",horario:"10:00",recrutador:"Ketlin",status:"Agendado"},
-    {nome:"Rafael Almeida",email:"rafael@email.com",vaga:"Operador de Telemarketing",data:"2026-12-20",horario:"11:00",recrutador:"João",status:"Agendado"},
-    
-];
-
-// Identificadores e campos adicionais para a ficha individual.
-candidatos.forEach((c, i) => {
-    if (!c.id) c.id = "candidato-" + (i + 1);
-    c.cpf = c.cpf || "";
-    c.telefone = c.telefone || "";
-    c.endereco = c.endereco || "";
-    c.nascimento = c.nascimento || "";
-    c.observacoes = c.observacoes || "";
-});
-
-// Comunicação temporária entre a aba principal e a página de informações.
-
-const canalCandidatos = new BroadcastChannel("softmarketing-candidatos");
-
-canalCandidatos.onmessage = function(event) {
-    if (!event.data) return;
-
-    // Quando a página de informações solicitar os candidatos
-    if (event.data.tipo === "solicitar") {
-        publicarCandidatos();
-        return;
-    }
-
-    // Quando um CPF for atualizado na outra aba
-    if (event.data.tipo === "atualizarCpf") {
-        const candidato = candidatos.find(
-            c => c.id === event.data.id
-        );
-
-        if (!candidato) return;
-
-        candidato.cpf = String(event.data.cpf || "").trim();
-
-        publicarCandidatos();
-    }
+const apiFetch = async (path, options = {}) => {
+    const response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            ...(options.body ? {"Content-Type": "application/json"} : {}),
+            ...options.headers
+        }
+    });
+    if (response.status === 204) return null;
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || "Não foi possível concluir a operação.");
+    return result;
 };
 
-function publicarCandidatos() {
-    canalCandidatos.postMessage({
-        tipo: "dados",
-        candidatos: candidatos
-    });
-}
+const fromApi = c => ({
+    id: c.id, nome: c.name, email: c.email || "", telefone: c.phone || "",
+    cpf: c.cpf, endereco: c.address || "", nascimento: c.birth_date || "",
+    observacoes: c.notes || "", vaga: c.job_vacancy, data: c.interview_date,
+    horario: c.interview_time, recrutador: c.recruiter_name, status: c.status
+});
+
+const toApi = c => ({
+    name: c.nome, email: c.email || null, phone: c.telefone || null, cpf: c.cpf,
+    address: c.endereco || null, birth_date: c.nascimento || null,
+    notes: c.observacoes || null, job_vacancy: c.vaga, interview_date: c.data,
+    interview_time: c.horario, recruiter_name: c.recrutador, status: c.status
+});
+
+let candidatos = [];
+let recrutadores = [];
 
 function abrirInformacoes() {
     window.open("informacoes-candidatos.html", "_blank");
 }
-
-// Lista temporária em memória: não usa localStorage.
-let recrutadores = [...new Set(candidatos.map(c => c.recrutador).filter(Boolean))].sort((a,b) => a.localeCompare(b, "pt-BR"));
 
 function renderizarListaRecrutadores() {
     const lista = document.getElementById("listaRecrutadores");
@@ -1252,34 +1231,14 @@ function renderizarListaRecrutadores() {
     });
 }
 
-function adicionarRecrutador() {
-    const campo = document.getElementById("novoRecrutador");
-    const nome = campo.value.trim().replace(/\\s+/g, " ");
-    if (!nome) {
-        campo.focus();
-        return;
-    }
-    const existente = recrutadores.some(n => n.toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR"));
-    if (existente) {
-        alert("Esse recrutador já está na lista.");
-        campo.focus();
-        return;
-    }
-    recrutadores.push(nome);
-    recrutadores.sort((a,b) => a.localeCompare(b, "pt-BR"));
-    campo.value = "";
-    renderizarListaRecrutadores();
-    preencherFiltroRecrutador();
-}
-
 const funcionario = JSON.parse(
     sessionStorage.getItem("funcionarioLogado") || "null"
 );
 
 if (funcionario) {
-    document.getElementById("nomeUsuario").textContent = funcionario.nome;
+    document.getElementById("nomeUsuario").textContent = funcionario.name;
     document.getElementById("avatar").textContent =
-        funcionario.nome.substring(0,2).toUpperCase();
+        funcionario.name.substring(0,2).toUpperCase();
 }
 
 function atualizarIndicadoresPeriodo() {
@@ -1370,11 +1329,23 @@ function atualizar() {
         statusTd.appendChild(badge);
 
         tr.appendChild(statusTd);
+        const actions = document.createElement("td");
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Editar";
+        edit.addEventListener("click", () => editarCandidato(c));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Excluir";
+        remove.style.marginLeft = "6px";
+        remove.addEventListener("click", () => excluirCandidato(c));
+        actions.append(edit, remove);
+        tr.appendChild(actions);
         lista.appendChild(tr);
     });
 
     if (!filtrados.length) {
-        lista.innerHTML = '<tr><td colspan="5">Nenhum candidato encontrado.</td></tr>';
+        lista.innerHTML = '<tr><td colspan="6">Nenhum candidato encontrado.</td></tr>';
     }
 
     document.getElementById("quantidade").textContent =
@@ -1393,9 +1364,46 @@ function atualizar() {
 
     atualizarIndicadoresPeriodo();
     atualizarAgenda();
+    atualizarGraficos();
+}
+
+function atualizarGraficos() {
+    const mesAtual = new Date();
+    const grupos = [...document.querySelectorAll(".chart .bar-group")].map(grupo => {
+        const offset = Number(grupo.dataset.monthOffset);
+        const mes = new Date(mesAtual.getFullYear(), mesAtual.getMonth() - offset, 1);
+        const total = candidatos.filter(c => {
+            if (!c.data) return false;
+            const data = new Date(`${c.data}T12:00:00`);
+            return data.getFullYear() === mes.getFullYear() && data.getMonth() === mes.getMonth();
+        }).length;
+        grupo.querySelector(".bar").style.height = `${total ? 100 : 0}%`;
+        grupo.querySelector("small").textContent = mes.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "");
+        return total;
+    });
+    const maximo = Math.max(1, ...grupos);
+    document.querySelectorAll(".chart .bar-group").forEach((grupo, index) => {
+        grupo.querySelector(".bar").style.height = `${grupos[index] ? (grupos[index] / maximo) * 100 : 0}%`;
+        grupo.querySelector(".bar").classList.toggle("active", Number(grupo.dataset.monthOffset) === 0);
+    });
+
+    const status = {
+        Aprovado: "Aprovados",
+        Reprovado: "Reprovados",
+        Desistiu: "Desistentes",
+        Agendado: "Agendados"
+    };
+    const total = candidatos.length;
+    Object.entries(status).forEach(([nome, id]) => {
+        const count = candidatos.filter(c => c.status === nome).length;
+        const suffix = id === "Aprovados" ? "Aprovados" : id === "Reprovados" ? "Reprovados" : id;
+        document.getElementById(`funil${suffix}`).textContent = count;
+        document.getElementById(`barra${suffix}`).style.width = `${total ? (count / total) * 100 : 0}%`;
+    });
 }
 
 function formatarData(data) {
+    if (!data) return "Não informado";
     const [ano, mes, dia] = data.split("-");
     return `${dia}/${mes}/${ano}`;
 }
@@ -1457,8 +1465,8 @@ function preencherFiltroRecrutador() {
     });
 
     // Um usuário autenticado vê somente a própria agenda.
-    if (funcionario && funcionario.nome) {
-        const nomeLogado = funcionario.nome;
+    if (funcionario && funcionario.name) {
+        const nomeLogado = funcionario.name;
         if (!nomes.includes(nomeLogado)) {
             const option = document.createElement("option");
             option.value = nomeLogado;
@@ -1604,6 +1612,113 @@ function atualizarRelatorio() {
     }
 }
 
+function editarCandidato(c) {
+    document.getElementById("tituloFormulario").textContent = "Editar candidato";
+    document.getElementById("candidateId").value = c.id;
+    document.getElementById("nome").value = c.nome;
+    document.getElementById("email").value = c.email;
+    document.getElementById("telefone").value = c.telefone;
+    document.getElementById("cpf").value = c.cpf;
+    document.getElementById("endereco").value = c.endereco;
+    document.getElementById("nascimento").value = c.nascimento;
+    document.getElementById("observacoes").value = c.observacoes;
+    document.getElementById("data").value = c.data;
+    document.getElementById("horario").value = (c.horario || "").slice(0, 5);
+    document.getElementById("recrutador").value = c.recrutador;
+    document.getElementById("status").value = c.status;
+    abrirModal();
+}
+
+async function excluirCandidato(c) {
+    if (!confirm(`Excluir o cadastro de ${c.nome}?`)) return;
+    try {
+        await apiFetch(`/candidates/${encodeURIComponent(c.id)}`, {method: "DELETE"});
+        await carregarCandidatos();
+        publicarParaOutrasAbas();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function carregarCandidatos() {
+    try {
+        candidatos = (await apiFetch("/candidates")).map(fromApi);
+        atualizar();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function carregarRecrutadores() {
+    try {
+        recrutadores = await apiFetch("/recruiters");
+        recrutadores = recrutadores.map(r => r.name);
+        renderizarListaRecrutadores();
+        preencherFiltroRecrutador();
+        preencherSelectRecrutadores();
+        if (funcionario.role === "admin") await carregarAprovacoes();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function preencherSelectRecrutadores() {
+    ["recrutador", "relatorioRecrutador"].forEach(id => {
+        const select = document.getElementById(id);
+        const selected = select.value;
+        const emptyLabel = id === "recrutador" ? "Selecione um recrutador" : "Todos";
+        select.replaceChildren(new Option(emptyLabel, ""));
+        recrutadores.forEach(name => select.add(new Option(name, name)));
+        select.value = recrutadores.includes(selected) ? selected : "";
+    });
+}
+
+async function carregarAprovacoes() {
+    const section = document.getElementById("aprovacoes");
+    const list = document.getElementById("listaAprovacoes");
+    section.hidden = false;
+    try {
+        const pending = await apiFetch("/auth/pending");
+        list.replaceChildren();
+        if (!pending.length) {
+            list.textContent = "Nenhum cadastro aguardando aprovação.";
+            return;
+        }
+        pending.forEach(recruiter => {
+            const row = document.createElement("span");
+            row.className = "recrutador-tag";
+            row.textContent = `${recruiter.name} (${recruiter.email}) `;
+            const approve = document.createElement("button");
+            approve.type = "button";
+            approve.textContent = "Aprovar";
+            approve.addEventListener("click", async () => {
+                try {
+                    await apiFetch(`/auth/${recruiter.id}/approve`, {method: "PATCH"});
+                    await carregarRecrutadores();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+            row.appendChild(approve);
+            list.appendChild(row);
+        });
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+const canalCandidatos = new BroadcastChannel("softmarketing-candidatos");
+function publicarParaOutrasAbas() {
+    canalCandidatos.postMessage({tipo: "atualizar"});
+}
+canalCandidatos.onmessage = event => {
+    if (event.data?.tipo === "solicitar") {
+        canalCandidatos.postMessage({tipo: "atualizar"});
+    } else if (event.data?.tipo === "atualizar") {
+        carregarCandidatos();
+    }
+};
+
 function baixarRelatorioPDF() {
     const total = Number(document.getElementById("relTotal").textContent);
     if (!total) {
@@ -1648,13 +1763,14 @@ function abrirModal() {
 
 function fecharModal() {
     document.getElementById("modal").style.display = "none";
+    document.getElementById("form").reset();
+    document.getElementById("tituloFormulario").textContent = "Cadastrar entrevista";
 }
 
-document.getElementById("form").addEventListener("submit", e => {
+document.getElementById("form").addEventListener("submit", async e => {
     e.preventDefault();
 
-    const novoCandidato = {
-        id: "candidato-" + Date.now(),
+    const candidato = {
         nome: document.getElementById("nome").value.trim(),
         email: document.getElementById("email").value.trim(),
         telefone: document.getElementById("telefone").value.trim(),
@@ -1669,11 +1785,20 @@ document.getElementById("form").addEventListener("submit", e => {
         status: document.getElementById("status").value
     };
 
-    candidatos.push(novoCandidato);
-    atualizar();
-    publicarCandidatos();
-    e.target.reset();
-    fecharModal();
+    const candidateId = document.getElementById("candidateId").value;
+    try {
+        await apiFetch(candidateId ? `/candidates/${encodeURIComponent(candidateId)}` : "/candidates", {
+            method: candidateId ? "PATCH" : "POST",
+            body: JSON.stringify(toApi(candidato))
+        });
+        e.target.reset();
+        document.getElementById("tituloFormulario").textContent = "Cadastrar entrevista";
+        fecharModal();
+        await carregarCandidatos();
+        publicarParaOutrasAbas();
+    } catch (error) {
+        alert(error.message);
+    }
 });
 
 document.getElementById("pesquisa").addEventListener("input", atualizar);
@@ -1696,20 +1821,18 @@ function irPara(id, elemento) {
 }
 
 function sair() {
+    sessionStorage.removeItem("accessToken");
     sessionStorage.removeItem("funcionarioLogado");
     window.location.href = "login.html";
 }
 
 renderizarListaRecrutadores();
-preencherFiltroRecrutador();
-document.getElementById("novoRecrutador").addEventListener("keydown", e => {
-    if (e.key === "Enter") {
-        e.preventDefault();
-        adicionarRecrutador();
-    }
-});
 document.getElementById("agendaData").value = dataISO(agendaDataAtual);
-atualizar();
+if (accessToken && funcionario) {
+    document.getElementById("relatorioRecrutador").value = "";
+    carregarRecrutadores();
+    carregarCandidatos();
+}
 
 </script>
 
